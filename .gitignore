@@ -1,0 +1,9 @@
+_build_tmp/
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.log
+*.zip
+gold-weapon-customizer.asi
