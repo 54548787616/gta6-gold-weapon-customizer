@@ -6,14 +6,25 @@
 
 ---
 
-## 前置模组与运行环境（必需）
+## Release 发行包版本说明（二选一）
 
-安装本模组前，请先确认已安装以下**必需前置**：
+我们在 [Releases (v3.0.2)](https://github.com/54548787616/gta6-gold-weapon-customizer/releases/tag/v3.0.2) 提供两个发行包，按你的环境按需下载即可：
+
+| 发行包 | 适用人群 | 包含内容 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **`gold-weapon-customizer-v3.0.2.zip`**<br>（标准插件版） | **已安装 VISE（ABI 1.6+）** 的玩家 | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | 轻量纯插件包，绝不触碰你现有的 VISE 与 `vise.ini` |
+| **`gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip`**<br>（**带前置整合版 / 开箱即用**） | **尚未安装 VISE**，只有纯净 Vodka Continued 的玩家 | 内置 **VISE v1.2.5 最小核心前置**：<br>`xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json`、`vise.ini`、`profiles/1.0.2.1*.json`、`profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | 解压到 Vodka Continued 根目录即开箱即用；**不含** `vise-menu.asi` / `vise-mnk.asi` 等无关附加组件，也**不覆盖** Vodka Continued 根目录的 `README.md`/`LICENSE` |
+
+> **提示**：如果你已经安装过 VISE 且自定义过 `vise.ini`，请直接下载**标准插件版**；若使用**带前置整合版**覆盖已有 VISE 目录，请先备份或保留你原有的 `vise.ini`。
+
+---
+
+## 前置模组与运行环境（必需）
 
 | 类别 | 名称 | 版本要求 / 实测版本 | 说明 |
 | :--- | :--- | :--- | :--- |
 | **必需前置** | **Vodka Continued** | 支持 VISE 插件体系的构建 | GTA VI 运行与插件宿主根目录 |
-| **必需前置** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+**（实测验证 `v1.2.5`） | 提供 `plugins/*.asi` 加载器、Tick 调度与 Hook 框架 |
+| **必需前置** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+**（实测验证 `v1.2.5`） | 提供 `plugins/*.asi` 加载器、Tick 调度与 Hook 框架（**带前置整合版已内置**） |
 | **游戏本体** | **GTA VI (Xbox Build)** | **`v1.0.2.1`**（`game_scarlett_master.exe`，COFF Timestamp `0x6AF783D4`） | 内置 RVA 与特征码严格校验，版本不匹配时自动安全休眠 |
 
 ### 兼容性说明
@@ -29,11 +40,11 @@
 ## AI Agent 直接执行命令（安装 / 配置 / 验收 / 卸载）
 
 > **给 AI Agent 的执行约束**：
-> - 将 `$GameDir` 替换为用户的 **Vodka Continued 根目录**（其下必须包含 `plugins\` 与 `vise.ini`）。
-> - 覆盖 `plugins\gold-weapon-customizer.asi` 前，必须确认 `vodka-continued.exe` 进程已退出。
-> - **严禁**覆盖或修改 `vise.ini` 及其他无关插件。
+> - 将 `$GameDir` 替换为用户的 **Vodka Continued 根目录**（其下包含 `vodka-continued.exe`）。
+> - 覆盖 `.asi` / `.dll` 前，必须确认 `vodka-continued.exe` 进程已退出。
+> - 如果目标目录已存在 `vise.ini` 与 `vise_core.dll`，优先使用 **2A（标准插件版）**，绝不覆盖用户原有 `vise.ini`；如果未安装 VISE，使用 **2B（带 VISE 1.2.5 前置整合版）**。
 
-### 1. 前置环境自动检测（PowerShell）
+### 1. 前置环境自动检测（自动判定应选标准版还是带前置整合版）
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
@@ -42,16 +53,18 @@ $ErrorActionPreference = "Stop"
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
   throw "PREFLIGHT_FAIL: vodka-continued 正在运行，请先关闭游戏再部署。"
 }
-if (-not (Test-Path (Join-Path $GameDir "plugins"))) {
-  throw "PREFLIGHT_FAIL: 未找到 '$GameDir\plugins'，请先安装前置模组 Vodka Continued 与 VISE (ABI 1.6+)。"
+if (-not (Test-Path (Join-Path $GameDir "vodka-continued.exe"))) {
+  throw "PREFLIGHT_FAIL: 未在 '$GameDir' 找到 vodka-continued.exe，请核对 Vodka Continued 根目录。"
 }
-if (-not (Test-Path (Join-Path $GameDir "vise.ini"))) {
-  throw "PREFLIGHT_FAIL: 未找到 '$GameDir\vise.ini'，请确认 VISE 已正确安装。"
+$HasVise = (Test-Path (Join-Path $GameDir "vise_core.dll")) -and (Test-Path (Join-Path $GameDir "xinput1_4.dll"))
+if ($HasVise) {
+  Write-Output "PREFLIGHT_OK: VISE_PRESENT -> 请执行 2A（标准插件版）"
+} else {
+  Write-Output "PREFLIGHT_OK: VISE_MISSING -> 请执行 2B（带 VISE 1.2.5 前置整合版）"
 }
-Write-Output "PREFLIGHT_OK: 环境校验通过，可部署至 $GameDir\plugins"
 ```
 
-### 2. 一键下载、SHA-256 校验、自动备份并部署（PowerShell）
+### 2A. 一键安装「标准插件版」（已有 VISE 用户）
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
@@ -92,7 +105,66 @@ try {
   if ($DeployedAsiSha -ne $ExpectedAsiSha) {
     throw "SHA256_MISMATCH (asi): expected=$ExpectedAsiSha actual=$DeployedAsiSha"
   }
-  Write-Output "INSTALL_OK: Gold Weapon Customizer $Version 已完成部署并通过校验 ($DeployedAsiSha)"
+  Write-Output "INSTALL_OK (STANDARD): Gold Weapon Customizer $Version 已完成部署并通过校验 ($DeployedAsiSha)"
+} finally {
+  Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
+}
+```
+
+### 2B. 一键安装「带 VISE 1.2.5 前置整合版」（未装 VISE 用户，自动保护已有 `vise.ini`）
+
+```powershell
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
+$ErrorActionPreference = "Stop"
+
+$Version         = "v3.0.2"
+$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ExpectedZipSha  = "73912ADB2D3A4F1913BECCDACFCCDC7BAC26F2FC8A5A13B124F0B9CF89D2FC0A"
+$ExpectedAsiSha  = "6F45DEAD79C532F2B07BD828E1046CB184A31F00D23B3DBBB820CD648715C3C0"
+$ExpectedViseSha = "EBC290B36971D0106639911D39044F9E478DDEE5D05D3FF5A424353C084DD845"
+
+if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
+  throw "ABORT: 请先关闭 vodka-continued 游戏进程。"
+}
+
+$WorkDir = Join-Path $GameDir "_gwc_bundle_tmp"
+$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ExtDir  = Join-Path $WorkDir "extracted"
+New-Item -ItemType Directory -Force -Path $ExtDir | Out-Null
+
+try {
+  Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipPath -UseBasicParsing
+  $ActualZipSha = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToUpperInvariant()
+  if ($ActualZipSha -ne $ExpectedZipSha) {
+    throw "SHA256_MISMATCH (bundle zip): expected=$ExpectedZipSha actual=$ActualZipSha"
+  }
+
+  Expand-Archive -Path $ZipPath -DestinationPath $ExtDir -Force
+
+  # 保留已存在的 vise.ini，不覆盖用户原有配置
+  $HadViseIni = Test-Path (Join-Path $GameDir "vise.ini")
+  foreach ($f in @("xinput1_4.dll", "vise_core.dll", "vise-bundle.json")) {
+    Copy-Item (Join-Path $ExtDir $f) (Join-Path $GameDir $f) -Force
+  }
+  if (-not $HadViseIni) {
+    Copy-Item (Join-Path $ExtDir "vise.ini") (Join-Path $GameDir "vise.ini") -Force
+  }
+
+  $ProfilesDir = Join-Path $GameDir "profiles"
+  $PluginsDir  = Join-Path $GameDir "plugins"
+  New-Item -ItemType Directory -Force -Path $ProfilesDir, $PluginsDir | Out-Null
+  Copy-Item (Join-Path $ExtDir "profiles\*") $ProfilesDir -Force
+  foreach ($f in @("gold-weapon-customizer.asi", "gold-weapon-customizer.ini", "gold-weapon-customizer-LICENSE.txt")) {
+    $dst = Join-Path $PluginsDir $f
+    if ((Test-Path $dst) -and ($f -ne "gold-weapon-customizer-LICENSE.txt")) { Copy-Item $dst "$dst.bak" -Force }
+    Copy-Item (Join-Path $ExtDir "plugins\$f") $dst -Force
+  }
+
+  $DeployedViseSha = (Get-FileHash -Path (Join-Path $GameDir "vise_core.dll") -Algorithm SHA256).Hash.ToUpperInvariant()
+  $DeployedAsiSha  = (Get-FileHash -Path (Join-Path $PluginsDir "gold-weapon-customizer.asi") -Algorithm SHA256).Hash.ToUpperInvariant()
+  if ($DeployedViseSha -ne $ExpectedViseSha) { throw "SHA256_MISMATCH (vise_core.dll): $DeployedViseSha" }
+  if ($DeployedAsiSha  -ne $ExpectedAsiSha)  { throw "SHA256_MISMATCH (asi): $DeployedAsiSha" }
+  Write-Output "INSTALL_OK (WITH_VISE_1.2.5): VISE 1.2.5 核心前置与 Gold Weapon Customizer $Version 已完成部署并校验通过"
 } finally {
   Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
 }
@@ -119,7 +191,7 @@ if ($Lines -match "\[ERROR\]") { throw "VERIFY_FAIL: vise.log 中检测到 GoldW
 Write-Output "VERIFY_OK: 插件运行正常且零报错"
 ```
 
-### 5. 一键干净卸载（PowerShell）
+### 5. 一键干净卸载（仅移除本插件，不动 VISE）
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"
@@ -128,7 +200,8 @@ if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
 }
 Remove-Item -Force -ErrorAction SilentlyContinue `
   (Join-Path $GameDir "plugins\gold-weapon-customizer.asi"), `
-  (Join-Path $GameDir "plugins\gold-weapon-customizer.ini")
+  (Join-Path $GameDir "plugins\gold-weapon-customizer.ini"), `
+  (Join-Path $GameDir "plugins\gold-weapon-customizer-LICENSE.txt")
 Write-Output "UNINSTALL_OK"
 ```
 
@@ -153,21 +226,41 @@ Write-Output "UNINSTALL_OK"
 
 ## 手动安装方法
 
-1. 确认已安装前置模组 **Vodka Continued** 与 **VISE（ABI 1.6+，如 `v1.2.5`）**。
-2. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.0.2.zip`。
-3. 将压缩包内的 `plugins/` 目录解压到 **Vodka Continued 根目录**：
+### 方式一：标准插件版（已有 VISE 用户）
+1. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.0.2.zip`。
+2. 将压缩包内的 `plugins/` 目录解压到 **Vodka Continued 根目录**：
    ```text
    <Vodka Continued 根目录>/
    └── plugins/
        ├── gold-weapon-customizer.asi
        └── gold-weapon-customizer.ini
    ```
-4. 启动游戏即可生效。拔出金武后可在 `vise.log` 看到类似记录：
+
+### 方式二：带前置整合版（尚未安装 VISE 用户，开箱即用）
+1. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip`。
+2. 直接解压到 **Vodka Continued 根目录**（若你已有自定义 `vise.ini`，跳过覆盖 `vise.ini` 即可），解压后目录结构如下：
    ```text
-   [INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
-   [INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
-   [INFO] [GoldWeaponCustomizer] synced parent->gold (weapon=0x63701876 kit=0x0094BE96): desired=3 added=3/3 removed=0 (attempt=1)
+   <Vodka Continued 根目录>/
+   ├── xinput1_4.dll
+   ├── vise_core.dll
+   ├── vise-bundle.json
+   ├── vise.ini
+   ├── profiles/
+   │   ├── 1.0.2.1.json
+   │   ├── 1.0.2.1-tifa.json
+   │   └── natives.1.0.2.1.json
+   └── plugins/
+       ├── gold-weapon-customizer.asi
+       ├── gold-weapon-customizer.ini
+       └── gold-weapon-customizer-LICENSE.txt
    ```
+
+启动游戏拔出金武后，可在 `vise.log` 看到类似记录：
+```text
+[INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
+[INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
+[INFO] [GoldWeaponCustomizer] synced parent->gold (weapon=0x63701876 kit=0x0094BE96): desired=3 added=3/3 removed=0 (attempt=1)
+```
 
 ---
 
@@ -211,6 +304,6 @@ cd gta6-gold-weapon-customizer
 
 ## 致谢与开源协议
 
-- **VISE (Vice Improved Script Engine)** — 公共 C ABI（`include/vise.h`）与插件宿主框架
+- **VISE (Vice Improved Script Engine) v1.2.5** — 公共 C ABI（`include/vise.h`）与核心运行时框架（带前置整合包中随附的 `xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json` 与 `profiles/` 版权归 VISE 原作者所有）
 - **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` 武器槽位与配件元数据提取自 Kerosene 1.0.2.1 开源目录（仅保留 Hash/Flag/Slot/Kind 同步元数据）
-- 本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
+- 本插件源码基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。

@@ -6,14 +6,25 @@
 
 ---
 
-## Prerequisites (Required)
+## Release Packages (Choose One)
 
-Install and verify all required dependencies before installing this plugin:
+Two packages are available in [Releases (v3.0.2)](https://github.com/54548787616/gta6-gold-weapon-customizer/releases/tag/v3.0.2):
+
+| Package | Who Should Use It | Contents | Notes |
+| :--- | :--- | :--- | :--- |
+| **`gold-weapon-customizer-v3.0.2.zip`**<br>(Plugin-Only) | Users who **already have VISE (ABI 1.6+)** installed | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Lightweight plugin-only archive; never touches your existing VISE or `vise.ini` |
+| **`gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip`**<br>(**Bundled w/ VISE 1.2.5 Core — All-in-One**) | Users on a clean **Vodka Continued** install **without VISE** | Minimal **VISE v1.2.5 core prerequisite**:<br>`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, `vise.ini`, `profiles/1.0.2.1*.json`, `profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Drop-in ready for a clean Vodka Continued root; excludes unrelated optional plugins (`vise-menu.asi` / `vise-mnk.asi`) and does **not** overwrite Vodka Continued's root `README.md`/`LICENSE` |
+
+> **Note**: If you already use VISE with a customized `vise.ini`, prefer the **Plugin-Only** archive (or skip overwriting `vise.ini` if using the bundled archive).
+
+---
+
+## Prerequisites (Required)
 
 | Type | Name | Requirement / Verified Build | Notes |
 | :--- | :--- | :--- | :--- |
 | **Required** | **Vodka Continued** | VISE-enabled launcher/runtime | GTA VI runtime and plugin host directory |
-| **Required** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+** (verified on `v1.2.5`) | Loads `plugins/*.asi`, provides tick loop and hook manager |
+| **Required** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+** (verified on `v1.2.5`) | Loads `plugins/*.asi`, provides tick loop and hook manager (**included in the bundled release**) |
 | **Game Build** | **GTA VI (Xbox Build)** | **`v1.0.2.1`** (`game_scarlett_master.exe`, COFF Timestamp `0x6AF783D4`) | Strict RVA/signature verification; stays safely inert on mismatched builds |
 
 ### Compatibility
@@ -29,11 +40,11 @@ Install and verify all required dependencies before installing this plugin:
 ## For AI Agents (Direct Executable Commands)
 
 > **Execution constraints for automated agents**:
-> - Set `$GameDir` to the user's **Vodka Continued** root directory (must contain `plugins\` and `vise.ini`).
-> - Ensure `vodka-continued.exe` is **not running** before writing `plugins\gold-weapon-customizer.asi`.
-> - **Never** overwrite or modify `vise.ini` or any other existing plugins.
+> - Set `$GameDir` to the user's **Vodka Continued** root directory (must contain `vodka-continued.exe`).
+> - Ensure `vodka-continued.exe` is **not running** before writing `.asi` / `.dll` files.
+> - Use **2A (Plugin-Only)** if VISE is already present; use **2B (Bundled w/ VISE 1.2.5)** if VISE is missing. Never overwrite an existing user `vise.ini`.
 
-### 1. Pre-flight Environment Check (PowerShell 7 / Windows PowerShell)
+### 1. Pre-flight Environment Check (Auto-Detects Package Choice)
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
@@ -42,16 +53,18 @@ $ErrorActionPreference = "Stop"
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
   throw "PREFLIGHT_FAIL: vodka-continued is currently running. Close the game before installing."
 }
-if (-not (Test-Path (Join-Path $GameDir "plugins"))) {
-  throw "PREFLIGHT_FAIL: Missing '$GameDir\plugins'. Install Vodka Continued + VISE (ABI 1.6+) first."
+if (-not (Test-Path (Join-Path $GameDir "vodka-continued.exe"))) {
+  throw "PREFLIGHT_FAIL: vodka-continued.exe not found in '$GameDir'. Verify the Vodka Continued root path."
 }
-if (-not (Test-Path (Join-Path $GameDir "vise.ini"))) {
-  throw "PREFLIGHT_FAIL: Missing '$GameDir\vise.ini'. Verify VISE installation."
+$HasVise = (Test-Path (Join-Path $GameDir "vise_core.dll")) -and (Test-Path (Join-Path $GameDir "xinput1_4.dll"))
+if ($HasVise) {
+  Write-Output "PREFLIGHT_OK: VISE_PRESENT -> Run 2A (Plugin-Only)"
+} else {
+  Write-Output "PREFLIGHT_OK: VISE_MISSING -> Run 2B (Bundled with VISE 1.2.5)"
 }
-Write-Output "PREFLIGHT_OK: Ready to install into $GameDir\plugins"
 ```
 
-### 2. One-Shot Download, SHA-256 Verification & Install (PowerShell)
+### 2A. One-Shot Install: Plugin-Only (Existing VISE Users)
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
@@ -92,13 +105,72 @@ try {
   if ($DeployedAsiSha -ne $ExpectedAsiSha) {
     throw "SHA256_MISMATCH (asi): expected=$ExpectedAsiSha actual=$DeployedAsiSha"
   }
-  Write-Output "INSTALL_OK: Gold Weapon Customizer $Version deployed and verified ($DeployedAsiSha)"
+  Write-Output "INSTALL_OK (STANDARD): Gold Weapon Customizer $Version deployed and verified ($DeployedAsiSha)"
 } finally {
   Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
 }
 ```
 
-### 3. Optional: Toggle Structural Sync (`sync_structural=1`) Without Reinstalling
+### 2B. One-Shot Install: Bundled with VISE 1.2.5 Core (Preserves Existing `vise.ini`)
+
+```powershell
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
+$ErrorActionPreference = "Stop"
+
+$Version         = "v3.0.2"
+$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ExpectedZipSha  = "73912ADB2D3A4F1913BECCDACFCCDC7BAC26F2FC8A5A13B124F0B9CF89D2FC0A"
+$ExpectedAsiSha  = "6F45DEAD79C532F2B07BD828E1046CB184A31F00D23B3DBBB820CD648715C3C0"
+$ExpectedViseSha = "EBC290B36971D0106639911D39044F9E478DDEE5D05D3FF5A424353C084DD845"
+
+if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
+  throw "ABORT: Close vodka-continued before deploying VISE / .asi files."
+}
+
+$WorkDir = Join-Path $GameDir "_gwc_bundle_tmp"
+$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ExtDir  = Join-Path $WorkDir "extracted"
+New-Item -ItemType Directory -Force -Path $ExtDir | Out-Null
+
+try {
+  Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipPath -UseBasicParsing
+  $ActualZipSha = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToUpperInvariant()
+  if ($ActualZipSha -ne $ExpectedZipSha) {
+    throw "SHA256_MISMATCH (bundle zip): expected=$ExpectedZipSha actual=$ActualZipSha"
+  }
+
+  Expand-Archive -Path $ZipPath -DestinationPath $ExtDir -Force
+
+  # Preserve existing vise.ini if present
+  $HadViseIni = Test-Path (Join-Path $GameDir "vise.ini")
+  foreach ($f in @("xinput1_4.dll", "vise_core.dll", "vise-bundle.json")) {
+    Copy-Item (Join-Path $ExtDir $f) (Join-Path $GameDir $f) -Force
+  }
+  if (-not $HadViseIni) {
+    Copy-Item (Join-Path $ExtDir "vise.ini") (Join-Path $GameDir "vise.ini") -Force
+  }
+
+  $ProfilesDir = Join-Path $GameDir "profiles"
+  $PluginsDir  = Join-Path $GameDir "plugins"
+  New-Item -ItemType Directory -Force -Path $ProfilesDir, $PluginsDir | Out-Null
+  Copy-Item (Join-Path $ExtDir "profiles\*") $ProfilesDir -Force
+  foreach ($f in @("gold-weapon-customizer.asi", "gold-weapon-customizer.ini", "gold-weapon-customizer-LICENSE.txt")) {
+    $dst = Join-Path $PluginsDir $f
+    if ((Test-Path $dst) -and ($f -ne "gold-weapon-customizer-LICENSE.txt")) { Copy-Item $dst "$dst.bak" -Force }
+    Copy-Item (Join-Path $ExtDir "plugins\$f") $dst -Force
+  }
+
+  $DeployedViseSha = (Get-FileHash -Path (Join-Path $GameDir "vise_core.dll") -Algorithm SHA256).Hash.ToUpperInvariant()
+  $DeployedAsiSha  = (Get-FileHash -Path (Join-Path $PluginsDir "gold-weapon-customizer.asi") -Algorithm SHA256).Hash.ToUpperInvariant()
+  if ($DeployedViseSha -ne $ExpectedViseSha) { throw "SHA256_MISMATCH (vise_core.dll): $DeployedViseSha" }
+  if ($DeployedAsiSha  -ne $ExpectedAsiSha)  { throw "SHA256_MISMATCH (asi): $DeployedAsiSha" }
+  Write-Output "INSTALL_OK (WITH_VISE_1.2.5): VISE 1.2.5 core and Gold Weapon Customizer $Version deployed and verified"
+} finally {
+  Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
+}
+```
+
+### 3. Optional: Toggle Structural Sync (`sync_structural=1`)
 
 ```powershell
 $IniPath = "E:\GTA6_Launchers\vodka-continued\plugins\gold-weapon-customizer.ini"
@@ -119,7 +191,7 @@ if ($Lines -match "\[ERROR\]") { throw "VERIFY_FAIL: Error detected for GoldWeap
 Write-Output "VERIFY_OK: Plugin active with zero errors"
 ```
 
-### 5. Clean Uninstall (PowerShell)
+### 5. Clean Uninstall (Plugin Only, Keeps VISE Intact)
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"
@@ -128,7 +200,8 @@ if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
 }
 Remove-Item -Force -ErrorAction SilentlyContinue `
   (Join-Path $GameDir "plugins\gold-weapon-customizer.asi"), `
-  (Join-Path $GameDir "plugins\gold-weapon-customizer.ini")
+  (Join-Path $GameDir "plugins\gold-weapon-customizer.ini"), `
+  (Join-Path $GameDir "plugins\gold-weapon-customizer-LICENSE.txt")
 Write-Output "UNINSTALL_OK"
 ```
 
@@ -153,21 +226,41 @@ Write-Output "UNINSTALL_OK"
 
 ## Manual Installation
 
-1. Ensure **Vodka Continued** and **VISE (ABI 1.6+, e.g. `v1.2.5`)** are installed.
-2. Download `gold-weapon-customizer-v3.0.2.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
-3. Extract `plugins/` into your **Vodka Continued** root folder:
+### Option 1: Plugin-Only (Existing VISE Users)
+1. Download `gold-weapon-customizer-v3.0.2.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
+2. Extract `plugins/` into your **Vodka Continued** root folder:
    ```text
    <Vodka Continued Root>/
    └── plugins/
        ├── gold-weapon-customizer.asi
        └── gold-weapon-customizer.ini
    ```
-4. Launch the game. Expected `vise.log` output:
+
+### Option 2: Bundled with VISE 1.2.5 Core (All-in-One)
+1. Download `gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
+2. Extract directly into your **Vodka Continued** root folder (skip overwriting `vise.ini` if you already customized it):
    ```text
-   [INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
-   [INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
-   [INFO] [GoldWeaponCustomizer] synced parent->gold (weapon=0x63701876 kit=0x0094BE96): desired=3 added=3/3 removed=0 (attempt=1)
+   <Vodka Continued Root>/
+   ├── xinput1_4.dll
+   ├── vise_core.dll
+   ├── vise-bundle.json
+   ├── vise.ini
+   ├── profiles/
+   │   ├── 1.0.2.1.json
+   │   ├── 1.0.2.1-tifa.json
+   │   └── natives.1.0.2.1.json
+   └── plugins/
+       ├── gold-weapon-customizer.asi
+       ├── gold-weapon-customizer.ini
+       └── gold-weapon-customizer-LICENSE.txt
    ```
+
+Expected `vise.log` output after launching the game and drawing a Golden/Unique weapon:
+```text
+[INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
+[INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
+[INFO] [GoldWeaponCustomizer] synced parent->gold (weapon=0x63701876 kit=0x0094BE96): desired=3 added=3/3 removed=0 (attempt=1)
+```
 
 ---
 
@@ -213,6 +306,6 @@ Compiled with `/O2 /EHsc /std:c++20 /W4 /WX /MD` and automatically verifies `vis
 
 ## Credits & License
 
-- **VISE (Vice Improved Script Engine)** — Public C ABI (`include/vise.h`) and plugin host framework.
+- **VISE (Vice Improved Script Engine) v1.2.5** — Public C ABI (`include/vise.h`) and core runtime (`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, and `profiles/` bundled in the all-in-one archive remain the work of the VISE authors).
 - **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` metadata extracted from Kerosene's 1.0.2.1 weapon catalog (hash/flag/slot/kind metadata only).
-- Licensed under the **MIT License** — see [LICENSE](LICENSE).
+- Plugin source code is licensed under the **MIT License** — see [LICENSE](LICENSE).
