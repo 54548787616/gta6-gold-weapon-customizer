@@ -1,60 +1,60 @@
-# Gold Weapon Customizer v3.0.2 (GTA VI)
+# Gold Weapon Customizer v3.0.2 (GTA VI 金武配件自动同步插件)
 
-**English** | [简体中文](README.zh-CN.md)
+**简体中文** | [English](README.en.md)
 
-> Automatically syncs non-default tactical attachments from your standard parent weapons onto their Golden / Unique collectible variants while preserving unique skins and geometry — **zero hotkeys, zero custom UI, zero shop hooks**.
+> 让 GTA VI 金色/独特收藏武器自动同步标准父枪的非默认战术配件，完整保留独特涂装与外观，**零热键、零自绘菜单、零商店 Hook**。
 
 ---
 
-## Prerequisites (Required)
+## 前置模组与运行环境（必需）
 
-Install and verify all required dependencies before installing this plugin:
+安装本模组前，请先确认已安装以下**必需前置**：
 
-| Type | Name | Requirement / Verified Build | Notes |
+| 类别 | 名称 | 版本要求 / 实测版本 | 说明 |
 | :--- | :--- | :--- | :--- |
-| **Required** | **Vodka Continued** | VISE-enabled launcher/runtime | GTA VI runtime and plugin host directory |
-| **Required** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+** (verified on `v1.2.5`) | Loads `plugins/*.asi`, provides tick loop and hook manager |
-| **Game Build** | **GTA VI (Xbox Build)** | **`v1.0.2.1`** (`game_scarlett_master.exe`, COFF Timestamp `0x6AF783D4`) | Strict RVA/signature verification; stays safely inert on mismatched builds |
+| **必需前置** | **Vodka Continued** | 支持 VISE 插件体系的构建 | GTA VI 运行与插件宿主根目录 |
+| **必需前置** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+**（实测验证 `v1.2.5`） | 提供 `plugins/*.asi` 加载器、Tick 调度与 Hook 框架 |
+| **游戏本体** | **GTA VI (Xbox Build)** | **`v1.0.2.1`**（`game_scarlett_master.exe`，COFF Timestamp `0x6AF783D4`） | 内置 RVA 与特征码严格校验，版本不匹配时自动安全休眠 |
 
-### Compatibility
-- **Zero shop hook overlap**: Uses only **1 engine hook** (`0x01019110`) and **1 atomic byte patch** (`0x01018BAE: 0x84 -> 0x23`).
-- **Verified compatible with** (no RVA hook conflicts):
-  - `special-weapons-buyable.asi`
+### 兼容性说明
+- **零商店 Hook 冲突**：全插件仅注册 **1 个引擎 Hook**（`0x01019110`）与 **1 字节 Pass-2 原子补丁**（`0x01018BAE: 0x84 -> 0x23`）。
+- **已验证与以下常见模组完全兼容**（无 RVA Hook 重叠）：
+  - `special-weapons-buyable.asi`（商店直接购买特殊/收藏武器）
   - `home-makeup-1.3.2.asi`
-  - VISE native & Luau plugins/scripts
-- **Save-safe**: Read-only native inventory queries; never modifies shop scripts or save files.
+  - 常见 VISE 原生插件与 Luau 脚本
+- **存档安全**：全程只读原生 Inventory API，不修改枪店脚本与存档结构。
 
 ---
 
-## For AI Agents (Direct Executable Commands)
+## AI Agent 直接执行命令（安装 / 配置 / 验收 / 卸载）
 
-> **Execution constraints for automated agents**:
-> - Set `$GameDir` to the user's **Vodka Continued** root directory (must contain `plugins\` and `vise.ini`).
-> - Ensure `vodka-continued.exe` is **not running** before writing `plugins\gold-weapon-customizer.asi`.
-> - **Never** overwrite or modify `vise.ini` or any other existing plugins.
+> **给 AI Agent 的执行约束**：
+> - 将 `$GameDir` 替换为用户的 **Vodka Continued 根目录**（其下必须包含 `plugins\` 与 `vise.ini`）。
+> - 覆盖 `plugins\gold-weapon-customizer.asi` 前，必须确认 `vodka-continued.exe` 进程已退出。
+> - **严禁**覆盖或修改 `vise.ini` 及其他无关插件。
 
-### 1. Pre-flight Environment Check (PowerShell 7 / Windows PowerShell)
+### 1. 前置环境自动检测（PowerShell）
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
 $ErrorActionPreference = "Stop"
 
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
-  throw "PREFLIGHT_FAIL: vodka-continued is currently running. Close the game before installing."
+  throw "PREFLIGHT_FAIL: vodka-continued 正在运行，请先关闭游戏再部署。"
 }
 if (-not (Test-Path (Join-Path $GameDir "plugins"))) {
-  throw "PREFLIGHT_FAIL: Missing '$GameDir\plugins'. Install Vodka Continued + VISE (ABI 1.6+) first."
+  throw "PREFLIGHT_FAIL: 未找到 '$GameDir\plugins'，请先安装前置模组 Vodka Continued 与 VISE (ABI 1.6+)。"
 }
 if (-not (Test-Path (Join-Path $GameDir "vise.ini"))) {
-  throw "PREFLIGHT_FAIL: Missing '$GameDir\vise.ini'. Verify VISE installation."
+  throw "PREFLIGHT_FAIL: 未找到 '$GameDir\vise.ini'，请确认 VISE 已正确安装。"
 }
-Write-Output "PREFLIGHT_OK: Ready to install into $GameDir\plugins"
+Write-Output "PREFLIGHT_OK: 环境校验通过，可部署至 $GameDir\plugins"
 ```
 
-### 2. One-Shot Download, SHA-256 Verification & Install (PowerShell)
+### 2. 一键下载、SHA-256 校验、自动备份并部署（PowerShell）
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
 $ErrorActionPreference = "Stop"
 
 $Version        = "v3.0.2"
@@ -63,7 +63,7 @@ $ExpectedZipSha = "AEB8EAF3408F906CCF386926FF537C1F75A10EB2549325CC48E72B72BEA78
 $ExpectedAsiSha = "6F45DEAD79C532F2B07BD828E1046CB184A31F00D23B3DBBB820CD648715C3C0"
 
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
-  throw "ABORT: Close vodka-continued before deploying .asi plugins."
+  throw "ABORT: 请先关闭 vodka-continued 游戏进程。"
 }
 
 $WorkDir = Join-Path $GameDir "_gwc_install_tmp"
@@ -92,13 +92,13 @@ try {
   if ($DeployedAsiSha -ne $ExpectedAsiSha) {
     throw "SHA256_MISMATCH (asi): expected=$ExpectedAsiSha actual=$DeployedAsiSha"
   }
-  Write-Output "INSTALL_OK: Gold Weapon Customizer $Version deployed and verified ($DeployedAsiSha)"
+  Write-Output "INSTALL_OK: Gold Weapon Customizer $Version 已完成部署并通过校验 ($DeployedAsiSha)"
 } finally {
   Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
 }
 ```
 
-### 3. Optional: Toggle Structural Sync (`sync_structural=1`) Without Reinstalling
+### 3. 可选：一键开启结构件同步（`sync_structural=1`）
 
 ```powershell
 $IniPath = "E:\GTA6_Launchers\vodka-continued\plugins\gold-weapon-customizer.ini"
@@ -106,25 +106,25 @@ $IniPath = "E:\GTA6_Launchers\vodka-continued\plugins\gold-weapon-customizer.ini
 Select-String -Path $IniPath -Pattern '^sync_structural='
 ```
 
-### 4. Post-Launch Verification via `vise.log`
+### 4. 启动游戏后日志验收（`vise.log`）
 
-Run after the user launches the game and equips a Golden/Unique weapon whose standard parent has non-default attachments:
+用户启动游戏并拔出一把已改装过父枪的金武后执行：
 
 ```powershell
 $LogPath = "E:\GTA6_Launchers\vodka-continued\vise.log"
 $Lines = Select-String -Path $LogPath -Pattern "GoldWeaponCustomizer" | ForEach-Object { $_.Line }
 $Lines
-if (-not ($Lines -match "v3\.0\.2 ready")) { throw "VERIFY_FAIL: v3.0.2 ready line not found in vise.log" }
-if ($Lines -match "\[ERROR\]") { throw "VERIFY_FAIL: Error detected for GoldWeaponCustomizer in vise.log" }
-Write-Output "VERIFY_OK: Plugin active with zero errors"
+if (-not ($Lines -match "v3\.0\.2 ready")) { throw "VERIFY_FAIL: vise.log 中未检测到 v3.0.2 ready" }
+if ($Lines -match "\[ERROR\]") { throw "VERIFY_FAIL: vise.log 中检测到 GoldWeaponCustomizer 报错" }
+Write-Output "VERIFY_OK: 插件运行正常且零报错"
 ```
 
-### 5. Clean Uninstall (PowerShell)
+### 5. 一键干净卸载（PowerShell）
 
 ```powershell
 $GameDir = "E:\GTA6_Launchers\vodka-continued"
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
-  throw "ABORT: Close vodka-continued before uninstalling."
+  throw "ABORT: 请先关闭 vodka-continued 游戏进程。"
 }
 Remove-Item -Force -ErrorAction SilentlyContinue `
   (Join-Path $GameDir "plugins\gold-weapon-customizer.asi"), `
@@ -134,35 +134,35 @@ Write-Output "UNINSTALL_OK"
 
 ---
 
-## Features
+## 核心特性
 
-1. **Background Parent-to-Gold Attachment Auto-Sync**
-   - Customize your standard parent weapons at **Ammu-Nation** as usual (covers **85 weapons / 1,255 slots / 2,488 parts**).
-   - Draw any Golden/Unique collectible variant (e.g., *The Silver 1922*, *Gutterball Moreland 850*), and non-default tactical attachments sync automatically within ~`0.5s`.
-   - Unequipping attachments from the parent weapon at Ammu-Nation automatically removes the corresponding synced attachments from the Golden/Unique variant while leaving native Kit built-ins untouched.
-2. **Three-Layer Skin Protection Filter**
-   - **Never syncs finishes / paints / camos / engravings** (`finish != 0` or engraving slot).
-   - **Never syncs stock/default parts** (`flags & 1`).
-   - **Tactical vs. Structural separation**: By default (`sync_structural=0`), only tactical functional slots sync:
-     - Optic, Muzzle / Suppressor, Magazine, Light / Laser, Foregrip, Aftermarket Iron Sights, Shell Holder.
-   - Set `sync_structural=1` in `.ini` to also sync non-default structural upgrades (barrels, stocks, grips, handguards, triggers, magwells, etc.).
-3. **Engine Pass-2 Component Fix**
-   - Fixes `CWeapon::ApplyComponents` skipping Pass-2 extra components after expanding a Golden/Unique Kit (`trait 0x0F`), ensuring synced attachments apply both visually and functionally.
+1. **纯后台父枪 → 金武自动同步**
+   - 在 **Ammu-Nation 原生店员菜单**照常给标准父枪（如 *Duke 1922*、*Moreland 850*，内置 85 把武器 / 1,255 槽位 / 2,488 部件目录）购买安装或拆除配件。
+   - 拔出对应的金色/独特收藏变体（如 *The Silver 1922*、*Gutterball Moreland 850* 等），约 `0.5s` 内自动同步挂上父枪的非默认战术配件。
+   - 在店里拆除父枪配件后，切回金武会自动卸除对应同步件并保留金武原厂自带组件。
+2. **三层防毁皮过滤（完整保留独特外观）**
+   - **永不同步涂装/迷彩/雕刻**：自动过滤所有 `finish != 0` 与雕刻槽位，绝不破坏金武皮肤材质。
+   - **永不同步原厂默认件**：自动过滤原厂默认组件（`flags & 1`），仅同步玩家加装的非默认件。
+   - **战术件与结构件分离**：默认（`sync_structural=0`）仅同步战术功能槽位：
+     - 瞄具（Optic）、枪口/消音器（Muzzle / Suppressor）、扩容弹匣（Magazine）、战术手电/激光（Light / Laser）、前握把（Foregrip）、改装夜光/机械瞄具（Iron Sights）、弹壳架（Shell Holder）。
+   - 如需一并同步枪管、枪托、握把、护木、扳机、弹匣井等结构升级件，将 `.ini` 中 `sync_structural` 改为 `1` 即可。
+3. **引擎 Pass-2 额外组件保留修复**
+   - 修复原版 `CWeapon::ApplyComponents` 在展开金色/独特 Kit（`trait 0x0F`）后跳过 Pass-2 外挂件的缺陷，使消音器、扩容弹匣、瞄具在外观与实射属性上同时生效。
 
 ---
 
-## Manual Installation
+## 手动安装方法
 
-1. Ensure **Vodka Continued** and **VISE (ABI 1.6+, e.g. `v1.2.5`)** are installed.
-2. Download `gold-weapon-customizer-v3.0.2.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
-3. Extract `plugins/` into your **Vodka Continued** root folder:
+1. 确认已安装前置模组 **Vodka Continued** 与 **VISE（ABI 1.6+，如 `v1.2.5`）**。
+2. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.0.2.zip`。
+3. 将压缩包内的 `plugins/` 目录解压到 **Vodka Continued 根目录**：
    ```text
-   <Vodka Continued Root>/
+   <Vodka Continued 根目录>/
    └── plugins/
        ├── gold-weapon-customizer.asi
        └── gold-weapon-customizer.ini
    ```
-4. Launch the game. Expected `vise.log` output:
+4. 启动游戏即可生效。拔出金武后可在 `vise.log` 看到类似记录：
    ```text
    [INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
    [INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
@@ -171,35 +171,33 @@ Write-Output "UNINSTALL_OK"
 
 ---
 
-## Configuration (`plugins/gold-weapon-customizer.ini`)
+## 配置文件说明（`plugins/gold-weapon-customizer.ini`）
 
 ```ini
 [sync]
-# Enable parent-to-gold attachment auto-sync (1 = on, 0 = Pass-2 engine fix only)
+# 1 = 开启父枪到金武自动同步；0 = 仅保留 Pass-2 引擎补丁
 enabled=1
 
-# 0 = sync tactical attachments only (optics, muzzles/suppressors, magazines,
-#     lights/lasers, foregrips, shell holders, aftermarket iron sights)
-# 1 = also sync non-default structural upgrades (barrels, stocks, grips,
-#     handguards, forends, triggers, magwells, etc.)
+# 0 = 仅同步战术功能件（消音器/枪口、扩容弹匣、瞄具、夜光机瞄、手电/激光、前握把、弹壳架）
+# 1 = 同时同步非默认结构升级件（枪管、枪托、握把、护木、扳机、弹匣井等）
 sync_structural=0
 
-# 0 = sync all Kit/Unique weapons (all 130 collectible golden weapons)
-# 1 = restrict strictly to items with TAG_COLLECTIBLE_WEAPON (0x3AA8CD12)
+# 0 = 对全部 Kit/独特武器生效（覆盖全部 130 把收藏/独特武器）
+# 1 = 仅对带有 TAG_COLLECTIBLE_WEAPON (0x3AA8CD12) 标签的武器生效
 only_collectible_tag=0
 
-# Polling interval in milliseconds while holding a golden weapon (200..5000)
+# 持握金武时的同步轮询间隔（毫秒，范围 200..5000）
 poll_ms=500
 
-# Verbose diagnostic logging to vise.log (0 = concise sync logs only, 1 = verbose)
+# 详细诊断日志输出到 vise.log（0 = 仅输出简洁同步记录，1 = 详细调试日志）
 verbose_log=0
 ```
 
 ---
 
-## Building from Source
+## 从源码一键编译
 
-Requires **Windows x64 + MSVC (Visual Studio 2022 / Build Tools, C++20)**:
+需要 **Windows x64 + MSVC（Visual Studio 2022 / Build Tools，C++20）**：
 
 ```powershell
 git clone https://github.com/54548787616/gta6-gold-weapon-customizer.git
@@ -207,12 +205,12 @@ cd gta6-gold-weapon-customizer
 .\build.bat
 ```
 
-Compiled with `/O2 /EHsc /std:c++20 /W4 /WX /MD` and automatically verifies `vise_plugin_init` and `vise_plugin_shutdown` exports.
+编译参数为 `/O2 /EHsc /std:c++20 /W4 /WX /MD`，编译后自动校验 `vise_plugin_init` 与 `vise_plugin_shutdown` 导出函数。
 
 ---
 
-## Credits & License
+## 致谢与开源协议
 
-- **VISE (Vice Improved Script Engine)** — Public C ABI (`include/vise.h`) and plugin host framework.
-- **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` metadata extracted from Kerosene's 1.0.2.1 weapon catalog (hash/flag/slot/kind metadata only).
-- Licensed under the **MIT License** — see [LICENSE](LICENSE).
+- **VISE (Vice Improved Script Engine)** — 公共 C ABI（`include/vise.h`）与插件宿主框架
+- **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` 武器槽位与配件元数据提取自 Kerosene 1.0.2.1 开源目录（仅保留 Hash/Flag/Slot/Kind 同步元数据）
+- 本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
