@@ -25,7 +25,7 @@ Two packages are available in [Releases (v3.1.0)](https://github.com/54548787616
 | Package | Who Should Use It | Contents | Notes |
 | :--- | :--- | :--- | :--- |
 | **`gold-weapon-customizer-v3.1.0.zip`**<br>(Plugin-Only) | Users who **already have VISE (ABI 1.6+)** installed | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Lightweight plugin-only archive; never touches your existing VISE or `vise.ini` |
-| **`gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip`**<br>(**Bundled w/ VISE 1.2.5 Core — All-in-One**) | Users on a clean Windows runner **without VISE** (e.g. Vodka Continued, Tequila, Larp, Vesper; excluding Coroq/Kelvaroq) | Minimal **VISE v1.2.5 core prerequisite**:<br>`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, `vise.ini`, `profiles/1.0.2.1*.json`, `profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Drop-in ready beside your runner `.exe` (for Tequila, next to `tequila.exe`, not inside `native\`); excludes unrelated optional plugins (`vise-menu.asi` / `vise-mnk.asi`) and does **not** overwrite root `README.md`/`LICENSE` |
+| **`gold-weapon-customizer-v3.1.0-with-vise-1.3.0.zip`**<br>(**Bundled w/ VISE 1.3.0 Core — All-in-One**) | Users on a clean Windows runner **without VISE** (e.g. Vodka Continued, Tequila, CNF 2.0, WingVIn, Larp, Vesper; excluding Coroq/Kelvaroq) | Minimal **VISE v1.3.0 core prerequisite**:<br>`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, `vise.ini`, `profiles/1.0.2.1.json`, `profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Drop-in ready beside your runner `.exe` (for Tequila, next to `tequila.exe`, not inside `native\`; for CNF 2.0, inside `bin\` next to `cnf.exe`); excludes unrelated optional plugins (`vise-menu.asi` / `vise-mnk.asi`) and does **not** overwrite root `README.md`/`LICENSE` |
 
 > **Note**: If you already use VISE with a customized `vise.ini`, prefer the **Plugin-Only** archive (or skip overwriting `vise.ini` if using the bundled archive).
 
@@ -36,14 +36,14 @@ Two packages are available in [Releases (v3.1.0)](https://github.com/54548787616
 | Type | Name | Requirement / Verified Build | Notes |
 | :--- | :--- | :--- | :--- |
 | **Required** | **VISE-compatible GTA VI Launcher / Runner** | Windows x64 (e.g. **Vodka Continued**, **Tequila**, etc.) | Launcher-agnostic plugin; see supported launcher list below |
-| **Required** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+** (verified on `v1.2.5`, compatible with `v1.3.0+`) | Loads `plugins/*.asi`, provides tick loop and hook manager (**included in the bundled release**) |
+| **Required** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+** (bundles **`v1.3.0`**, compatible with `v1.2.5+`) | Loads `plugins/*.asi`, provides tick loop and hook manager (**`v1.3.0` included in the bundled release**) |
 | **Game Build** | **GTA VI (Xbox Build)** | **`v1.0.2.1`** (`game_scarlett_master.exe`, COFF Timestamp `0x6AF783D4`) | Strict RVA/signature verification; stays safely inert on mismatched builds |
 
 ### Compatible Launchers & Runners (via [VISE](https://github.com/letilav0/VISE))
 This plugin depends only on **VISE C ABI 1.6+** and the **GTA VI `1.0.2.1` image** (no hardcoded launcher name or private launcher API), so it works across Windows x64 launchers/runners supported by VISE:
 - **Built-in 1-click VISE managers**: **VODKA** (`0.7.0+` / **Vodka Continued** / VODKA RDNA), **Tequila / Tequila Launcher** (place in `plugins/` next to `tequila.exe`, **not** inside `native\`), **Ignition (`1.3.11+`)**.
 - **Other VISE auto-detected launchers**: **AmericasLauncher**, **XSEmu**, **VILauncher**, **ViceLauncher**, **MiniXS Launcher**, **LARP Launcher**.
-- **Compatible Windows runners**: `Larp` / `LarpCity` / `CNF-Larp`, `LARPSLOP`, `ReVIctory`, `VIctory`, `Vesper`, `Aura`, `DILIH`, `Jaxe`, `Sousa`, `MiniXS`, `Foxhound`, `Darner`, `OceanDrive`, `Anachronic`, etc., plus Linux **PengVIn (Proton / Wine mode)**.
+- **Compatible Windows runners**: **CNF 2.0** (`bin\cnf.exe`, requires VISE `v1.3.0+`, included in the bundle), **WingVIn** (requires VISE `v1.3.0+`), `Larp` / `LarpCity` / `CNF-Larp`, `LARPSLOP`, `ReVIctory`, `VIctory`, `Vesper`, `Aura`, `DILIH`, `Jaxe`, `Sousa`, `MiniXS`, `Foxhound`, `Darner`, `OceanDrive`, `Anachronic`, etc., plus Linux **PengVIn (Proton / Wine mode)**.
 - **Special notes**:
   - **Coroq (`v1.5.1+`) / Kelvaroq**: Ignore `xinput1_4.dll`; install VISE using the official `VISE-Kelvaroq` package first, then drop the **Plugin-Only** archive (`gold-weapon-customizer-v3.1.0.zip`) into `plugins/`.
   - **Not directly supported**: ViceHook/Kerosene-only setups without VISE (switch to VISE to run both); native Linux ELF runners (`xmem` / native `PengVIn` `.so` loader).
@@ -61,20 +61,20 @@ This plugin depends only on **VISE C ABI 1.6+** and the **GTA VI `1.0.2.1` image
 ## For AI Agents (Direct Executable Commands)
 
 > **Execution constraints for automated agents**:
-> - Set `$GameDir` to the user's **runner root directory** (containing `vodka-continued.exe`, `vodka.exe`, `tequila.exe`, `larp.exe`, `vesper.exe`, etc.; for Tequila, next to `tequila.exe`, not inside `native\`).
+> - Set `$GameDir` to the user's **runner root directory** (containing `vodka-continued.exe`, `vodka.exe`, `tequila.exe`, `cnf.exe`, `larp.exe`, `vesper.exe`, etc.; for Tequila, next to `tequila.exe`, not inside `native\`; for CNF 2.0, the `bin\` folder).
 > - Ensure the game/runner process is **not running** before writing `.asi` / `.dll` files.
-> - Use **2A (Plugin-Only)** if VISE is already present; use **2B (Bundled w/ VISE 1.2.5)** if VISE is missing (for Coroq/Kelvaroq, install official `VISE-Kelvaroq` first, then run 2A). Never overwrite an existing user `vise.ini`.
+> - Use **2A (Plugin-Only)** if VISE is already present; use **2B (Bundled w/ VISE 1.3.0)** if VISE is missing (for Coroq/Kelvaroq, install official `VISE-Kelvaroq` first, then run 2A). Never overwrite an existing user `vise.ini`.
 
 ### 1. Pre-flight Environment Check (Auto-Detects Package Choice)
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target runner root (Vodka Continued / Tequila / etc.)
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target runner root (Vodka Continued / Tequila / CNF 2.0 bin / etc.)
 $ErrorActionPreference = "Stop"
 
-if (Get-Process -Name "vodka-continued","vodka","tequila","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
+if (Get-Process -Name "vodka-continued","vodka","tequila","cnf","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
   throw "PREFLIGHT_FAIL: Game runner is currently running. Close the game before installing."
 }
-$RunnerExe = @("vodka-continued.exe","vodka.exe","tequila.exe","larp.exe","vesper.exe","revictory.exe","victory.exe","aura.exe") |
+$RunnerExe = @("vodka-continued.exe","vodka.exe","tequila.exe","cnf.exe","larp.exe","vesper.exe","revictory.exe","victory.exe","aura.exe") |
   Where-Object { Test-Path (Join-Path $GameDir $_) } | Select-Object -First 1
 if (-not $RunnerExe) {
   throw "PREFLIGHT_FAIL: No recognized GTA VI runner .exe found in '$GameDir'. Verify the runner root path."
@@ -83,7 +83,7 @@ $HasVise = (Test-Path (Join-Path $GameDir "vise_core.dll")) -and (Test-Path (Joi
 if ($HasVise) {
   Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_PRESENT -> Run 2A (Plugin-Only)"
 } else {
-  Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_MISSING -> Run 2B (Bundled with VISE 1.2.5)"
+  Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_MISSING -> Run 2B (Bundled with VISE 1.3.0)"
 }
 ```
 
@@ -134,24 +134,24 @@ try {
 }
 ```
 
-### 2B. One-Shot Install: Bundled with VISE 1.2.5 Core (Preserves Existing `vise.ini`)
+### 2B. One-Shot Install: Bundled with VISE 1.3.0 Core (Preserves Existing `vise.ini`)
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target runner directory (Vodka Continued / Tequila / CNF 2.0 bin)
 $ErrorActionPreference = "Stop"
 
 $Version         = "v3.1.0"
-$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
-$ExpectedZipSha  = "4100FDB97D44A1D1668583B46CB1E7C3CC3483A3705CDDF388C69A87C0D216E2"
+$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.3.0.zip"
+$ExpectedZipSha  = "2A397507C47E4B5CA9802ADF3102AB6FC0376DCF48719BF9CC8BB6F4600F4CE8"
 $ExpectedAsiSha  = "EB00A5957C12070D93A79E0CD4058F8817091ADCA2DC40B30311572A5858AD30"
-$ExpectedViseSha = "EBC290B36971D0106639911D39044F9E478DDEE5D05D3FF5A424353C084DD845"
+$ExpectedViseSha = "1A6CC47E76387A14FE4A33867BC89D5B8653FBDFBAA1A0FED56B99E03D33BD12"
 
-if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
-  throw "ABORT: Close vodka-continued before deploying VISE / .asi files."
+if (Get-Process -Name "vodka-continued","vodka","tequila","cnf","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
+  throw "ABORT: Close the game runner before deploying VISE / .asi files."
 }
 
 $WorkDir = Join-Path $GameDir "_gwc_bundle_tmp"
-$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.3.0.zip"
 $ExtDir  = Join-Path $WorkDir "extracted"
 New-Item -ItemType Directory -Force -Path $ExtDir | Out-Null
 
@@ -187,7 +187,7 @@ try {
   $DeployedAsiSha  = (Get-FileHash -Path (Join-Path $PluginsDir "gold-weapon-customizer.asi") -Algorithm SHA256).Hash.ToUpperInvariant()
   if ($DeployedViseSha -ne $ExpectedViseSha) { throw "SHA256_MISMATCH (vise_core.dll): $DeployedViseSha" }
   if ($DeployedAsiSha  -ne $ExpectedAsiSha)  { throw "SHA256_MISMATCH (asi): $DeployedAsiSha" }
-  Write-Output "INSTALL_OK (WITH_VISE_1.2.5): VISE 1.2.5 core and Gold Weapon Customizer $Version deployed and verified"
+  Write-Output "INSTALL_OK (WITH_VISE_1.3.0): VISE 1.3.0 core and Gold Weapon Customizer $Version deployed and verified"
 } finally {
   Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
 }
@@ -261,18 +261,17 @@ Write-Output "UNINSTALL_OK"
        └── gold-weapon-customizer.ini
    ```
 
-### Option 2: Bundled with VISE 1.2.5 Core (All-in-One)
-1. Download `gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
-2. Extract directly into your **Vodka Continued** root folder (skip overwriting `vise.ini` if you already customized it):
+### Option 2: Bundled with VISE 1.3.0 Core (All-in-One)
+1. Download `gold-weapon-customizer-v3.1.0-with-vise-1.3.0.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
+2. Extract directly into your **runner root folder** (e.g. Vodka Continued root, beside `tequila.exe`, or CNF 2.0 `bin\`; skip overwriting `vise.ini` if you already customized it):
    ```text
-   <Vodka Continued Root>/
+   <Runner Root>/
    ├── xinput1_4.dll
    ├── vise_core.dll
    ├── vise-bundle.json
    ├── vise.ini
    ├── profiles/
    │   ├── 1.0.2.1.json
-   │   ├── 1.0.2.1-tifa.json
    │   └── natives.1.0.2.1.json
    └── plugins/
        ├── gold-weapon-customizer.asi
@@ -350,6 +349,6 @@ Compiled with `/O2 /EHsc /std:c++20 /W4 /WX /MD` and automatically verifies `vis
 
 ## Credits & License
 
-- **VISE (Vice Improved Script Engine) v1.2.5** — Public C ABI (`include/vise.h`) and core runtime (`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, and `profiles/` bundled in the all-in-one archive remain the work of the VISE authors).
+- **VISE (Vice Improved Script Engine) v1.3.0** — Public C ABI (`include/vise.h`) and core runtime (`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, and `profiles/` bundled in the all-in-one archive remain the work of the VISE authors).
 - **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` metadata extracted from Kerosene's 1.0.2.1 weapon catalog (hash/flag/slot/kind metadata only).
 - Plugin source code is licensed under the **MIT License** — see [LICENSE](LICENSE).

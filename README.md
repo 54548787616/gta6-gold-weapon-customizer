@@ -25,7 +25,7 @@
 | 发行包 | 适用人群 | 包含内容 | 说明 |
 | :--- | :--- | :--- | :--- |
 | **`gold-weapon-customizer-v3.1.0.zip`**<br>（标准插件版） | **已安装 VISE（ABI 1.6+）** 的玩家 | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | 轻量纯插件包，绝不触碰你现有的 VISE 与 `vise.ini` |
-| **`gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip`**<br>（**带前置整合版 / 开箱即用**） | **尚未安装 VISE** 的 Windows 启动器玩家（如 Vodka Continued / Tequila / Larp / Vesper 等；Coroq/Kelvaroq 除外） | 内置 **VISE v1.2.5 最小核心前置**：<br>`xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json`、`vise.ini`、`profiles/1.0.2.1*.json`、`profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | 解压到运行器 `.exe` 同级目录即开箱即用（Tequila 请放 `tequila.exe` 同级，勿放 `native\`）；**不含** `vise-menu.asi` / `vise-mnk.asi` 等无关附加组件，也**不覆盖**根目录 `README.md`/`LICENSE` |
+| **`gold-weapon-customizer-v3.1.0-with-vise-1.3.0.zip`**<br>（**带前置整合版 / 开箱即用**） | **尚未安装 VISE** 的 Windows 启动器玩家（如 Vodka Continued / Tequila / CNF 2.0 / WingVIn / Larp / Vesper 等；Coroq/Kelvaroq 除外） | 内置 **VISE v1.3.0 最小核心前置**：<br>`xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json`、`vise.ini`、`profiles/1.0.2.1.json`、`profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | 解压到运行器 `.exe` 同级目录即开箱即用（Tequila 请放 `tequila.exe` 同级，勿放 `native\`；CNF 2.0 请放 `bin\` 旁 `cnf.exe`）；**不含** `vise-menu.asi` / `vise-mnk.asi` 等无关附加组件，也**不覆盖**根目录 `README.md`/`LICENSE` |
 
 > **提示**：如果你已经安装过 VISE 且自定义过 `vise.ini`，请直接下载**标准插件版**；若使用**带前置整合版**覆盖已有 VISE 目录，请先备份或保留你原有的 `vise.ini`。
 
@@ -36,14 +36,14 @@
 | 类别 | 名称 | 版本要求 / 实测版本 | 说明 |
 | :--- | :--- | :--- | :--- |
 | **必需前置** | **兼容 VISE 的 GTA VI 启动器 / 运行器** | Windows x64（如 **Vodka Continued**、**Tequila** 等） | 插件不绑定特定启动器名称，见下方完整兼容清单 |
-| **必需前置** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+**（实测验证 `v1.2.5`，兼容 `v1.3.0+`） | 提供 `plugins/*.asi` 加载器、Tick 调度与 Hook 框架（**带前置整合版已内置**） |
+| **必需前置** | **VISE (Vice Improved Script Engine)** | **ABI 1.6+**（已内置 **`v1.3.0`**，兼容 `v1.2.5+`） | 提供 `plugins/*.asi` 加载器、Tick 调度与 Hook 框架（**带前置整合版已内置 `v1.3.0`**） |
 | **游戏本体** | **GTA VI (Xbox Build)** | **`v1.0.2.1`**（`game_scarlett_master.exe`，COFF Timestamp `0x6AF783D4`） | 内置 RVA 与特征码严格校验，版本不匹配时自动安全休眠 |
 
 ### 兼容启动器与运行器（基于 [VISE](https://github.com/letilav0/VISE) 官方支持）
 本插件仅依赖 **VISE C ABI 1.6+** 与 **GTA VI `1.0.2.1` 镜像**，不绑定启动器名称，因此兼容所有搭载 VISE 的 Windows x64 启动器与运行器：
 - **内置一键 VISE 管理的启动器**：**VODKA**（`0.7.0+` / **Vodka Continued** / VODKA RDNA）、**Tequila / Tequila Launcher**（放 `tequila.exe` 同级 `plugins/`，**非 `native\`**）、**Ignition（`1.3.11+`）**。
 - **其他 VISE 自动识别启动器**：**AmericasLauncher**、**XSEmu**、**VILauncher**、**ViceLauncher**、**MiniXS Launcher**、**LARP Launcher**。
-- **兼容 Windows 运行器内核**：`Larp` / `LarpCity` / `CNF-Larp`、`LARPSLOP`、`ReVIctory`、`VIctory`、`Vesper`、`Aura`、`DILIH`、`Jaxe`、`Sousa`、`MiniXS`、`Foxhound`、`Darner`、`OceanDrive`、`Anachronic` 等，以及 Linux **PengVIn（Proton / Wine 模式）**。
+- **兼容 Windows 运行器内核**：**CNF 2.0**（`bin\cnf.exe`，需 VISE `v1.3.0+`，整合包已内置）、**WingVIn**（需 VISE `v1.3.0+`）、`Larp` / `LarpCity` / `CNF-Larp`、`LARPSLOP`、`ReVIctory`、`VIctory`、`Vesper`、`Aura`、`DILIH`、`Jaxe`、`Sousa`、`MiniXS`、`Foxhound`、`Darner`、`OceanDrive`、`Anachronic` 等，以及 Linux **PengVIn（Proton / Wine 模式）**。
 - **特殊说明**：
   - **Coroq（`v1.5.1+`）/ Kelvaroq**：忽略 `xinput1_4.dll`，需先通过官方 `VISE-Kelvaroq` 挂载 VISE，再使用本插件的**标准插件版**（`gold-weapon-customizer-v3.1.0.zip`）。
   - **不支持直接加载的场景**：仅装 ViceHook / Kerosene 而未装 VISE 的环境（改用 VISE 即可同时兼容）；Linux 原生 ELF（`xmem` / 原生 `PengVIn` `.so` 体系，需源码移植）。
@@ -61,20 +61,20 @@
 ## AI Agent 直接执行命令（安装 / 配置 / 验收 / 卸载）
 
 > **给 AI Agent 的执行约束**：
-> - 将 `$GameDir` 替换为用户的 **启动器/运行器根目录**（包含 `vodka-continued.exe`、`vodka.exe`、`tequila.exe`、`larp.exe`、`vesper.exe` 等运行器 `.exe` 的目录；Tequila 为 `tequila.exe` 同级目录，非 `native\`）。
+> - 将 `$GameDir` 替换为用户的 **启动器/运行器根目录**（包含 `vodka-continued.exe`、`vodka.exe`、`tequila.exe`、`cnf.exe`、`larp.exe`、`vesper.exe` 等运行器 `.exe` 的目录；Tequila 为 `tequila.exe` 同级目录，非 `native\`；CNF 2.0 为 `bin\` 目录）。
 > - 覆盖 `.asi` / `.dll` 前，必须确认对应的游戏/运行器进程已退出。
-> - 如果目标目录已存在 `vise.ini` 与 `vise_core.dll`，优先使用 **2A（标准插件版）**，绝不覆盖用户原有 `vise.ini`；如果未安装 VISE，使用 **2B（带 VISE 1.2.5 前置整合版）**（Coroq/Kelvaroq 除外，须先装官方 `VISE-Kelvaroq` 再执行 2A）。
+> - 如果目标目录已存在 `vise.ini` 与 `vise_core.dll`，优先使用 **2A（标准插件版）**，绝不覆盖用户原有 `vise.ini`；如果未安装 VISE，使用 **2B（带 VISE 1.3.0 前置整合版）**（Coroq/Kelvaroq 除外，须先装官方 `VISE-Kelvaroq` 再执行 2A）。
 
 ### 1. 前置环境自动检测（自动判定应选标准版还是带前置整合版）
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的运行器根目录（如 Vodka Continued / Tequila 等）
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的运行器根目录（如 Vodka Continued / Tequila / CNF 2.0 的 bin 目录等）
 $ErrorActionPreference = "Stop"
 
-if (Get-Process -Name "vodka-continued","vodka","tequila","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
+if (Get-Process -Name "vodka-continued","vodka","tequila","cnf","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
   throw "PREFLIGHT_FAIL: 游戏运行器正在运行，请先关闭游戏再部署。"
 }
-$RunnerExe = @("vodka-continued.exe","vodka.exe","tequila.exe","larp.exe","vesper.exe","revictory.exe","victory.exe","aura.exe") |
+$RunnerExe = @("vodka-continued.exe","vodka.exe","tequila.exe","cnf.exe","larp.exe","vesper.exe","revictory.exe","victory.exe","aura.exe") |
   Where-Object { Test-Path (Join-Path $GameDir $_) } | Select-Object -First 1
 if (-not $RunnerExe) {
   throw "PREFLIGHT_FAIL: 未在 '$GameDir' 找到常见 GTA VI 运行器 .exe，请核对启动器根目录。"
@@ -83,7 +83,7 @@ $HasVise = (Test-Path (Join-Path $GameDir "vise_core.dll")) -and (Test-Path (Joi
 if ($HasVise) {
   Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_PRESENT -> 请执行 2A（标准插件版）"
 } else {
-  Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_MISSING -> 请执行 2B（带 VISE 1.2.5 前置整合版）"
+  Write-Output "PREFLIGHT_OK ($RunnerExe): VISE_MISSING -> 请执行 2B（带 VISE 1.3.0 前置整合版）"
 }
 ```
 
@@ -134,24 +134,24 @@ try {
 }
 ```
 
-### 2B. 一键安装「带 VISE 1.2.5 前置整合版」（未装 VISE 用户，自动保护已有 `vise.ini`）
+### 2B. 一键安装「带 VISE 1.3.0 前置整合版」（未装 VISE 用户，自动保护已有 `vise.ini`）
 
 ```powershell
-$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的 Vodka Continued 根目录
+$GameDir = "E:\GTA6_Launchers\vodka-continued"  # 替换为实际的运行器根目录（如 Vodka Continued / Tequila / CNF 2.0 bin 目录）
 $ErrorActionPreference = "Stop"
 
 $Version         = "v3.1.0"
-$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
-$ExpectedZipSha  = "4100FDB97D44A1D1668583B46CB1E7C3CC3483A3705CDDF388C69A87C0D216E2"
+$ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.3.0.zip"
+$ExpectedZipSha  = "2A397507C47E4B5CA9802ADF3102AB6FC0376DCF48719BF9CC8BB6F4600F4CE8"
 $ExpectedAsiSha  = "EB00A5957C12070D93A79E0CD4058F8817091ADCA2DC40B30311572A5858AD30"
-$ExpectedViseSha = "EBC290B36971D0106639911D39044F9E478DDEE5D05D3FF5A424353C084DD845"
+$ExpectedViseSha = "1A6CC47E76387A14FE4A33867BC89D5B8653FBDFBAA1A0FED56B99E03D33BD12"
 
-if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
-  throw "ABORT: 请先关闭 vodka-continued 游戏进程。"
+if (Get-Process -Name "vodka-continued","vodka","tequila","cnf","larp","vesper","revictory","victory" -ErrorAction SilentlyContinue) {
+  throw "ABORT: 请先关闭游戏运行器进程。"
 }
 
 $WorkDir = Join-Path $GameDir "_gwc_bundle_tmp"
-$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
+$ZipPath = Join-Path $WorkDir "gold-weapon-customizer-$Version-with-vise-1.3.0.zip"
 $ExtDir  = Join-Path $WorkDir "extracted"
 New-Item -ItemType Directory -Force -Path $ExtDir | Out-Null
 
@@ -187,7 +187,7 @@ try {
   $DeployedAsiSha  = (Get-FileHash -Path (Join-Path $PluginsDir "gold-weapon-customizer.asi") -Algorithm SHA256).Hash.ToUpperInvariant()
   if ($DeployedViseSha -ne $ExpectedViseSha) { throw "SHA256_MISMATCH (vise_core.dll): $DeployedViseSha" }
   if ($DeployedAsiSha  -ne $ExpectedAsiSha)  { throw "SHA256_MISMATCH (asi): $DeployedAsiSha" }
-  Write-Output "INSTALL_OK (WITH_VISE_1.2.5): VISE 1.2.5 核心前置与 Gold Weapon Customizer $Version 已完成部署并校验通过"
+  Write-Output "INSTALL_OK (WITH_VISE_1.3.0): VISE 1.3.0 核心前置与 Gold Weapon Customizer $Version 已完成部署并校验通过"
 } finally {
   Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue
 }
@@ -262,17 +262,16 @@ Write-Output "UNINSTALL_OK"
    ```
 
 ### 方式二：带前置整合版（尚未安装 VISE 用户，开箱即用）
-1. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip`。
-2. 直接解压到 **Vodka Continued 根目录**（若你已有自定义 `vise.ini`，跳过覆盖 `vise.ini` 即可），解压后目录结构如下：
+1. 从 [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases) 下载 `gold-weapon-customizer-v3.1.0-with-vise-1.3.0.zip`。
+2. 直接解压到 **运行器 `.exe` 同级目录**（如 Vodka Continued 根目录、`tequila.exe` 同级目录、CNF 2.0 的 `bin\` 目录；若已有自定义 `vise.ini`，跳过覆盖即可），解压后目录结构如下：
    ```text
-   <Vodka Continued 根目录>/
+   <运行器根目录>/
    ├── xinput1_4.dll
    ├── vise_core.dll
    ├── vise-bundle.json
    ├── vise.ini
    ├── profiles/
    │   ├── 1.0.2.1.json
-   │   ├── 1.0.2.1-tifa.json
    │   └── natives.1.0.2.1.json
    └── plugins/
        ├── gold-weapon-customizer.asi
@@ -343,6 +342,6 @@ cd gta6-gold-weapon-customizer
 
 ## 致谢与开源协议
 
-- **VISE (Vice Improved Script Engine) v1.2.5** — 公共 C ABI（`include/vise.h`）与核心运行时框架（带前置整合包中随附的 `xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json` 与 `profiles/` 版权归 VISE 原作者所有）
+- **VISE (Vice Improved Script Engine) v1.3.0** — 公共 C ABI（`include/vise.h`）与核心运行时框架（带前置整合包中随附的 `xinput1_4.dll`、`vise_core.dll`、`vise-bundle.json` 与 `profiles/` 版权归 VISE 原作者所有）
 - **Kerosene (MIT)** — `include/weapon_sync_catalog.inc` 武器槽位与配件元数据提取自 Kerosene 1.0.2.1 开源目录（仅保留 Hash/Flag/Slot/Kind 同步元数据）
 - 本插件源码基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
