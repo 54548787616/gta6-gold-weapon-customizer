@@ -1,19 +1,31 @@
-# Gold Weapon Customizer v3.0.2 (GTA VI)
+# Gold Weapon Customizer v3.1.0 (GTA VI)
 
 [简体中文](README.md) | **English**
 
-> Automatically syncs non-default tactical attachments from your standard parent weapons onto their Golden / Unique collectible variants while preserving unique skins and geometry — **zero hotkeys, zero custom UI, zero shop hooks**.
+> Automatically syncs non-default tactical attachments, barrel/stock float stats, and weapon theme finishes/camo overrides from your standard parent weapons onto their Golden / Unique collectible variants while preserving unique skins and native camo attachments — **zero hotkeys, zero custom UI, zero shop hooks**.
+
+---
+
+## What's New in v3.1.0
+
+- **Attachment Theme & Camo Sync (`match_attachment_theme=3` default; switchable `0/1/2/3`)**:
+  - Copies the dominant body region's `finishId`, `subPreset`, and complete `matInst` Array 0..3 material overrides (including custom RGB/palette hashes and camo texture/layer parameters).
+  - Supports unnamed-region (`rCount == 0`) attachments such as AK / MP5 extended magazines (`pk=0xEB920A0A`).
+  - **`mode=3` (default)**: Full repaint for all non-native-camoed, non-lens muzzle/suppressor & magazine regions (bypassing the default-black allowlist), while optics, lights/lasers, and foregrips keep conservative default-black outer-shell matching (`mode=2`).
+  - Strictly protects weapon body geometry, optic lenses/rubber trims, native Pass-4 camo/decal attachments (e.g. red/black AK suppressor & optic, FAL flag-decal magazine), and skips multi-tone / non-dominant kits (e.g. blue shotgun).
+- **Barrel/Stock Float Stat Overlay & Competition Trigger Sync (`sync_barrel_stock_stats=1`, `sync_trigger=1`)**:
+  - Preserves native Golden/Unique barrel & stock visuals while applying your parent weapon's modified barrel/stock float stats (Handling, Accuracy, Range) via Path 1 (`0x05334830`), plus optional Competition Trigger sync.
 
 ---
 
 ## Release Packages (Choose One)
 
-Two packages are available in [Releases (v3.0.2)](https://github.com/54548787616/gta6-gold-weapon-customizer/releases/tag/v3.0.2):
+Two packages are available in [Releases (v3.1.0)](https://github.com/54548787616/gta6-gold-weapon-customizer/releases/tag/v3.1.0):
 
 | Package | Who Should Use It | Contents | Notes |
 | :--- | :--- | :--- | :--- |
-| **`gold-weapon-customizer-v3.0.2.zip`**<br>(Plugin-Only) | Users who **already have VISE (ABI 1.6+)** installed | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Lightweight plugin-only archive; never touches your existing VISE or `vise.ini` |
-| **`gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip`**<br>(**Bundled w/ VISE 1.2.5 Core — All-in-One**) | Users on a clean **Vodka Continued** install **without VISE** | Minimal **VISE v1.2.5 core prerequisite**:<br>`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, `vise.ini`, `profiles/1.0.2.1*.json`, `profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Drop-in ready for a clean Vodka Continued root; excludes unrelated optional plugins (`vise-menu.asi` / `vise-mnk.asi`) and does **not** overwrite Vodka Continued's root `README.md`/`LICENSE` |
+| **`gold-weapon-customizer-v3.1.0.zip`**<br>(Plugin-Only) | Users who **already have VISE (ABI 1.6+)** installed | `plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Lightweight plugin-only archive; never touches your existing VISE or `vise.ini` |
+| **`gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip`**<br>(**Bundled w/ VISE 1.2.5 Core — All-in-One**) | Users on a clean **Vodka Continued** install **without VISE** | Minimal **VISE v1.2.5 core prerequisite**:<br>`xinput1_4.dll`, `vise_core.dll`, `vise-bundle.json`, `vise.ini`, `profiles/1.0.2.1*.json`, `profiles/natives.1.0.2.1.json`<br>+<br>`plugins/gold-weapon-customizer.asi`<br>`plugins/gold-weapon-customizer.ini` | Drop-in ready for a clean Vodka Continued root; excludes unrelated optional plugins (`vise-menu.asi` / `vise-mnk.asi`) and does **not** overwrite Vodka Continued's root `README.md`/`LICENSE` |
 
 > **Note**: If you already use VISE with a customized `vise.ini`, prefer the **Plugin-Only** archive (or skip overwriting `vise.ini` if using the bundled archive).
 
@@ -28,7 +40,7 @@ Two packages are available in [Releases (v3.0.2)](https://github.com/54548787616
 | **Game Build** | **GTA VI (Xbox Build)** | **`v1.0.2.1`** (`game_scarlett_master.exe`, COFF Timestamp `0x6AF783D4`) | Strict RVA/signature verification; stays safely inert on mismatched builds |
 
 ### Compatibility
-- **Zero shop hook overlap**: Uses only **1 engine hook** (`0x01019110`) and **1 atomic byte patch** (`0x01018BAE: 0x84 -> 0x23`).
+- **Zero shop hook overlap**: Uses only **3 engine hooks** (`0x01019110` Pass-2 retention, `0x05334830` float stat overlay, `0x012102A0` Pass-4 material theme sync) and **1 atomic byte patch** (`0x01018BAE: 0x84 -> 0x23`).
 - **Verified compatible with** (no RVA hook conflicts):
   - `special-weapons-buyable.asi`
   - `home-makeup-1.3.2.asi`
@@ -70,10 +82,10 @@ if ($HasVise) {
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
 $ErrorActionPreference = "Stop"
 
-$Version        = "v3.0.2"
+$Version        = "v3.1.0"
 $ZipUrl         = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version.zip"
-$ExpectedZipSha = "AEB8EAF3408F906CCF386926FF537C1F75A10EB2549325CC48E72B72BEA7861F"
-$ExpectedAsiSha = "6F45DEAD79C532F2B07BD828E1046CB184A31F00D23B3DBBB820CD648715C3C0"
+$ExpectedZipSha = "BAD87EBDFAA950C63BBCCE257EE253F8BEF0A1AACA2B4F7179EF62824C971655"
+$ExpectedAsiSha = "EB00A5957C12070D93A79E0CD4058F8817091ADCA2DC40B30311572A5858AD30"
 
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
   throw "ABORT: Close vodka-continued before deploying .asi plugins."
@@ -117,10 +129,10 @@ try {
 $GameDir = "E:\GTA6_Launchers\vodka-continued"  # Replace with target Vodka Continued directory
 $ErrorActionPreference = "Stop"
 
-$Version         = "v3.0.2"
+$Version         = "v3.1.0"
 $ZipUrl          = "https://github.com/54548787616/gta6-gold-weapon-customizer/releases/download/$Version/gold-weapon-customizer-$Version-with-vise-1.2.5.zip"
-$ExpectedZipSha  = "73912ADB2D3A4F1913BECCDACFCCDC7BAC26F2FC8A5A13B124F0B9CF89D2FC0A"
-$ExpectedAsiSha  = "6F45DEAD79C532F2B07BD828E1046CB184A31F00D23B3DBBB820CD648715C3C0"
+$ExpectedZipSha  = "4100FDB97D44A1D1668583B46CB1E7C3CC3483A3705CDDF388C69A87C0D216E2"
+$ExpectedAsiSha  = "EB00A5957C12070D93A79E0CD4058F8817091ADCA2DC40B30311572A5858AD30"
 $ExpectedViseSha = "EBC290B36971D0106639911D39044F9E478DDEE5D05D3FF5A424353C084DD845"
 
 if (Get-Process -Name "vodka-continued" -ErrorAction SilentlyContinue) {
@@ -170,12 +182,13 @@ try {
 }
 ```
 
-### 3. Optional: Toggle Structural Sync (`sync_structural=1`)
+### 3. Optional: Switch Attachment Theme Mode (`0/1/2/3`) or Structural Sync
 
 ```powershell
 $IniPath = "E:\GTA6_Launchers\vodka-continued\plugins\gold-weapon-customizer.ini"
-(Get-Content $IniPath -Raw) -replace '(?m)^sync_structural=\d+', 'sync_structural=1' | Set-Content -Path $IniPath -NoNewline -Encoding ascii
-Select-String -Path $IniPath -Pattern '^sync_structural='
+# Example: switch to conservative default-black shells (2), or back to full muzzle/mag repaint (3):
+(Get-Content $IniPath -Raw) -replace '(?m)^match_attachment_theme=\d+', 'match_attachment_theme=2' | Set-Content -Path $IniPath -NoNewline -Encoding ascii
+Select-String -Path $IniPath -Pattern '^(match_attachment_theme|sync_structural)='
 ```
 
 ### 4. Post-Launch Verification via `vise.log`
@@ -186,7 +199,7 @@ Run after the user launches the game and equips a Golden/Unique weapon whose sta
 $LogPath = "E:\GTA6_Launchers\vodka-continued\vise.log"
 $Lines = Select-String -Path $LogPath -Pattern "GoldWeaponCustomizer" | ForEach-Object { $_.Line }
 $Lines
-if (-not ($Lines -match "v3\.0\.2 ready")) { throw "VERIFY_FAIL: v3.0.2 ready line not found in vise.log" }
+if (-not ($Lines -match "v3\.1\.0 ready")) { throw "VERIFY_FAIL: v3.1.0 ready line not found in vise.log" }
 if ($Lines -match "\[ERROR\]") { throw "VERIFY_FAIL: Error detected for GoldWeaponCustomizer in vise.log" }
 Write-Output "VERIFY_OK: Plugin active with zero errors"
 ```
@@ -211,15 +224,16 @@ Write-Output "UNINSTALL_OK"
 
 1. **Background Parent-to-Gold Attachment Auto-Sync**
    - Customize your standard parent weapons at **Ammu-Nation** as usual (covers **85 weapons / 1,255 slots / 2,488 parts**).
-   - Draw any Golden/Unique collectible variant (e.g., *The Silver 1922*, *Gutterball Moreland 850*), and non-default tactical attachments sync automatically within ~`0.5s`.
+   - Draw any Golden/Unique collectible variant (all 130 Kit weapons), and non-default tactical attachments sync automatically within ~`0.5s`.
    - Unequipping attachments from the parent weapon at Ammu-Nation automatically removes the corresponding synced attachments from the Golden/Unique variant while leaving native Kit built-ins untouched.
-2. **Three-Layer Skin Protection Filter**
-   - **Never syncs finishes / paints / camos / engravings** (`finish != 0` or engraving slot).
-   - **Never syncs stock/default parts** (`flags & 1`).
-   - **Tactical vs. Structural separation**: By default (`sync_structural=0`), only tactical functional slots sync:
-     - Optic, Muzzle / Suppressor, Magazine, Light / Laser, Foregrip, Aftermarket Iron Sights, Shell Holder.
-   - Set `sync_structural=1` in `.ini` to also sync non-default structural upgrades (barrels, stocks, grips, handguards, triggers, magwells, etc.).
-3. **Engine Pass-2 Component Fix**
+2. **Attachment Theme & Camo Sync (`match_attachment_theme=3` default)**
+   - Hooks Pass-4 material resolution (`0x012102A0`) to replay the dominant body region's `finishId`, `subPreset`, and full `matInst` Array 0..3 overrides (RGB/palette & camo textures), including `rCount == 0` extended magazines.
+   - Default mode `3` repaints all non-camoed muzzle/suppressor & magazine regions while keeping optics/lights/foregrips on conservative default-black shells (`mode=2`). Switchable between `0/1/2/3` in `.ini`.
+   - Strictly skips weapon body parts, optic lenses/rubber trims, native Pass-4 camo/decal attachments, and multi-tone kits.
+3. **Barrel/Stock Float Stat Overlay & Three-Layer Skin Protection**
+   - Never syncs finishes/paints/camos/engravings or stock/default parts; by default (`sync_structural=0`), syncs tactical slots + Competition Trigger (`sync_trigger=1`) and overlays modified parent barrel/stock float stats (`sync_barrel_stock_stats=1`) without altering native barrel/stock geometry.
+   - Set `sync_structural=1` in `.ini` to also sync non-default structural upgrades (barrels, stocks, grips, handguards, magwells, etc.).
+4. **Engine Pass-2 Component Fix**
    - Fixes `CWeapon::ApplyComponents` skipping Pass-2 extra components after expanding a Golden/Unique Kit (`trait 0x0F`), ensuring synced attachments apply both visually and functionally.
 
 ---
@@ -227,7 +241,7 @@ Write-Output "UNINSTALL_OK"
 ## Manual Installation
 
 ### Option 1: Plugin-Only (Existing VISE Users)
-1. Download `gold-weapon-customizer-v3.0.2.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
+1. Download `gold-weapon-customizer-v3.1.0.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
 2. Extract `plugins/` into your **Vodka Continued** root folder:
    ```text
    <Vodka Continued Root>/
@@ -237,7 +251,7 @@ Write-Output "UNINSTALL_OK"
    ```
 
 ### Option 2: Bundled with VISE 1.2.5 Core (All-in-One)
-1. Download `gold-weapon-customizer-v3.0.2-with-vise-1.2.5.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
+1. Download `gold-weapon-customizer-v3.1.0-with-vise-1.2.5.zip` from [Releases](https://github.com/54548787616/gta6-gold-weapon-customizer/releases).
 2. Extract directly into your **Vodka Continued** root folder (skip overwriting `vise.ini` if you already customized it):
    ```text
    <Vodka Continued Root>/
@@ -258,7 +272,7 @@ Write-Output "UNINSTALL_OK"
 Expected `vise.log` output after launching the game and drawing a Golden/Unique weapon:
 ```text
 [INFO] [GoldWeaponCustomizer] engine Pass-2 1-byte atomic patch applied at RVA 0x1018BAE (0x84->0x23)
-[INFO] [GoldWeaponCustomizer] v3.0.2 ready (Pass-2 active [1 hook], parent_sync=1, tick=1, sync_structural=0, only_collectible=0, poll_ms=500, catalog=85 weapons)
+[INFO] [GoldWeaponCustomizer] v3.1.0 ready (Pass-2 active [3 hooks], parent_sync=1, tick=1, sync_structural=0, sync_trigger=1, stat_bs=1(1), theme=3(1), only_collectible=0, poll_ms=500, catalog=85 weapons)
 [INFO] [GoldWeaponCustomizer] synced parent->gold (weapon=0x63701876 kit=0x0094BE96): desired=3 added=3/3 removed=0 (attempt=1)
 ```
 
@@ -274,8 +288,27 @@ enabled=1
 # 0 = sync tactical attachments only (optics, muzzles/suppressors, magazines,
 #     lights/lasers, foregrips, shell holders, aftermarket iron sights)
 # 1 = also sync non-default structural upgrades (barrels, stocks, grips,
-#     handguards, forends, triggers, magwells, etc.)
+#     handguards, forends, magwells, etc.)
 sync_structural=0
+
+# Sync Competition Trigger (+1 Handling, near-zero visual change) even when
+# sync_structural=0 (1 = on, 0 = off)
+sync_trigger=1
+
+# Keep native golden Barrel/Stock visuals while applying your parent weapon's
+# modified Barrel/Stock float stats (Handling, Accuracy, Range) via Path 1
+# (only active when sync_structural=0; 1 = on, 0 = off)
+sync_barrel_stock_stats=1
+
+# Repaint synced attachments to match the gold weapon's dominant native finish
+# (strictly skips weapon body, lenses/rubber, native Pass-4 camo overrides, and
+# multi-tone kits):
+#   0 = off (pure native engine region inheritance)
+#   1 = default-black muzzle/suppressor & magazine shells only
+#   2 = also default-black optic, light/laser & foregrip outer housings
+#   3 = full repaint for all non-camoed muzzle/suppressor & magazine regions
+#       (bypasses default-black allowlist), while optics/lights/foregrips keep mode 2
+match_attachment_theme=3
 
 # 0 = sync all Kit/Unique weapons (all 130 collectible golden weapons)
 # 1 = restrict strictly to items with TAG_COLLECTIBLE_WEAPON (0x3AA8CD12)
